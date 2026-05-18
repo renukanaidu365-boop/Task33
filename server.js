@@ -1,89 +1,79 @@
-// Task 33 - Node.js HTTP Server with Routing
-// I wrote this myself to learn backend development
+// Task 33 - My Simple Node.js Server
+// I wrote this to learn how backend works
 
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = 3000;
+const port = 3000;
 
-// Function to serve HTML files
-function serveHTML(res, filePath) {
-    fs.readFile(filePath, (err, data) => {
-        if (err) {
-            // If file not found, serve 404
-            serve404(res);
-        } else {
-            res.writeHead(200, { 'Content-Type': 'text/html' });
-            res.end(data);
-        }
-    });
-}
-
-// Function to serve CSS files
-function serveCSS(res, filePath) {
-    fs.readFile(filePath, (err, data) => {
-        if (err) {
-            res.writeHead(404);
-            res.end('CSS not found');
-        } else {
-            res.writeHead(200, { 'Content-Type': 'text/css' });
-            res.end(data);
-        }
-    });
-}
-
-// Custom 404 page
-function serve404(res) {
-    const html = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>404 - Page Not Found</title>
-        <link rel="stylesheet" href="/style.css">
-    </head>
-    <body>
-        <div class="container">
-            <h1>404 - Page Not Found</h1>
-            <p>Oops! The page you are looking for does not exist.</p>
-            <a href="/home">Go back to Home</a>
-        </div>
-    </body>
-    </html>
-    `;
-    res.writeHead(404, { 'Content-Type': 'text/html' });
-    res.end(html);
-}
-
-// Create the server
+// Create server
 const server = http.createServer((req, res) => {
-    console.log(`Request received: ${req.url}`);
+    console.log('Someone visited: ' + req.url);
     
     const url = req.url;
     
-    // Route handling
+    // HOME route
     if (url === '/home' || url === '/') {
-        serveHTML(res, path.join(__dirname, 'public', 'home.html'));
+        fs.readFile(path.join(__dirname, 'public', 'home.html'), (err, data) => {
+            if (err) {
+                res.writeHead(500);
+                res.end('Error loading home page');
+            } else {
+                res.writeHead(200, { 'Content-Type': 'text/html' });
+                res.end(data);
+            }
+        });
     }
+    
+    // ABOUT route
     else if (url === '/about') {
-        serveHTML(res, path.join(__dirname, 'public', 'about.html'));
+        fs.readFile(path.join(__dirname, 'public', 'about.html'), (err, data) => {
+            if (err) {
+                res.writeHead(500);
+                res.end('Error loading about page');
+            } else {
+                res.writeHead(200, { 'Content-Type': 'text/html' });
+                res.end(data);
+            }
+        });
     }
+    
+    // CONTACT route
     else if (url === '/contact') {
-        serveHTML(res, path.join(__dirname, 'public', 'contact.html'));
+        fs.readFile(path.join(__dirname, 'public', 'contact.html'), (err, data) => {
+            if (err) {
+                res.writeHead(500);
+                res.end('Error loading contact page');
+            } else {
+                res.writeHead(200, { 'Content-Type': 'text/html' });
+                res.end(data);
+            }
+        });
     }
+    
+    // CSS file
     else if (url === '/style.css') {
-        serveCSS(res, path.join(__dirname, 'public', 'style.css'));
+        fs.readFile(path.join(__dirname, 'public', 'style.css'), (err, data) => {
+            if (err) {
+                res.writeHead(404);
+                res.end('CSS not found');
+            } else {
+                res.writeHead(200, { 'Content-Type': 'text/css' });
+                res.end(data);
+            }
+        });
     }
+    
+    // 404 - Page not found
     else {
-        serve404(res);
+        res.writeHead(404, { 'Content-Type': 'text/html' });
+        res.end('<h1>404 - Page Not Found</h1><p>The page you are looking for does not exist.</p><a href="/home">Go Home</a>');
     }
 });
 
-// Start the server
-server.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-    console.log(`Routes available:`);
-    console.log(`  - http://localhost:${PORT}/home`);
-    console.log(`  - http://localhost:${PORT}/about`);
-    console.log(`  - http://localhost:${PORT}/contact`);
+// Start server
+server.listen(port, () => {
+    console.log('Server is running!');
+    console.log('Go to: http://localhost:' + port + '/home');
 });
